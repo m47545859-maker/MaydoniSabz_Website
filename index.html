@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МАЙДОНИ САБЗ</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#030907;
+  color:#effff5;
+  font-family:Arial,sans-serif
+}
+header{
+  position:sticky;
+  top:0;
+  background:#06100ddd;
+  backdrop-filter:blur(15px);
+  border-bottom:1px solid #39ff8840;
+  z-index:5
+}
+.nav{
+  max-width:1100px;
+  margin:auto;
+  padding:14px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between
+}
+.brand{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  font-weight:900
+}
+.logo{
+  width:46px;
+  height:46px;
+  border-radius:14px;
+  border:1px solid #39ff8870;
+  background:#0b2117;
+  display:grid;
+  place-items:center;
+  font-size:25px
+}
+nav a{
+  color:#abc0b4;
+  text-decoration:none;
+  padding:10px 13px;
+  border-radius:10px;
+  margin:2px;
+  font-size:13px;
+  font-weight:bold
+}
+nav a:hover{
+  color:#39ff88;
+  background:#39ff8814
+}
+.wrap{
+  max-width:1100px;
+  margin:auto;
+  padding:30px 18px
+}
+.hero,.box{
+  background:linear-gradient(145deg,#0b1c15,#06100c);
+  border:1px solid #39ff8830;
+  border-radius:24px;
+  box-shadow:0 20px 70px #0008
+}
+.hero{padding:34px}
+.tag{
+  color:#39ff88;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:2px
+}
+h1{
+  font-size:clamp(36px,7vw,64px);
+  margin:14px 0
+}
+p{
+  color:#8da99a;
+  line-height:1.6
+}
+.btn{
+  border:0;
+  border-radius:11px;
+  padding:12px 16px;
+  font-weight:900;
+  cursor:pointer
+}
+.green{
+  background:linear-gradient(135deg,#39ff88,#a6ffc8);
+  color:#031008
+}
+.section{margin-top:30px}
+.tabs{
+  display:flex;
+  gap:8px;
+  overflow:auto;
+  margin:12px 0
+}
+.tab{
+  white-space:nowrap;
+  background:#ffffff07;
+  color:#9eb3a8;
+  border:1px solid #ffffff12;
+  border-radius:10px;
+  padding:10px 13px;
+  cursor:pointer;
+  font-weight:bold
+}
+.tab.active{
+  color:#39ff88;
+  border-color:#39ff8840;
+  background:#39ff8810
+}
+.table{
+  overflow:auto;
+  border-radius:18px;
+  border:1px solid #39ff8825
+}
+table{
+  width:100%;
+  min-width:700px;
+  border-collapse:collapse;
+  background:#07110d
+}
+th{
+  color:#718b7d;
+  font-size:11px;
+  text-align:left
+}
+th,td{
+  padding:15px;
+  border-bottom:1px solid #ffffff09
+}
+.team{font-weight:900}
+.time{
+  color:#39ff88;
+  font-weight:900
+}
+.predict{
+  background:#39ff8810;
+  color:#39ff88;
+  border:1px solid #39ff8835;
+  border-radius:9px;
+  padding:8px 11px;
+  font-weight:900;
+  cursor:pointer
+}
+.predict:hover{
+  background:#39ff88;
+  color:#031008
+}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px
+}
+.card{
+  padding:20px;
+  border:1px solid #ffffff10;
+  border-radius:17px;
+  background:#0a1712
+}
+.rank{
+  color:#39ff88;
+  font-weight:900
+}
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000b;
+  align-items:center;
+  justify-content:center;
+  z-index:20;
+  padding:20px
+}
+.modal.show{display:flex}
+.modalbox{
+  max-width:400px;
+  width:100%;
+  padding:23px;
+  background:#0a1711;
+  border:1px solid #39ff8850;
+  border-radius:20px
+}
+.close{
+  float:right;
+  background:none;
+  border:0;
+  color:white;
+  font-size:25px
+}
+.score{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin:22px
+}
+.score input{
+  width:70px;
+  padding:12px;
+  background:#06100c;
+  border:1px solid #39ff8840;
+  color:white;
+  border-radius:10px;
+  text-align:center;
+  font-size:20px
+}
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translate(-50%,120px);
+  background:#0b2117;
+  border:1px solid #39ff88;
+  color:white;
+  padding:12px 16px;
+  border-radius:12px;
+  transition:.25s;
+  z-index:30
+}
+.toast.show{
+  transform:translate(-50%,0)
+}
+.status{
+  margin-top:12px;
+  padding:12px;
+  border-radius:12px;
+  background:#ffffff08;
+  color:#8da99a
+}
+footer{
+  text-align:center;
+  color:#637b70;
+  padding:35px
+}
+@media(max-width:700px){
+  nav{display:none}
+  .cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="nav">
+  <div class="brand">
+    <div class="logo">⚽</div>
+    <div>
+      <small style="color:#8da99a">ФУТБОЛ • MATCHDAY</small><br>
+      МАЙДОНИ САБЗ
+    </div>
+  </div>
+
+  <nav>
+    <a href="#home">Асосӣ</a>
+    <a href="#matches">Бозиҳо</a>
+    <a href="#predictions">Пешгӯиҳо</a>
+    <a href="#rating">Рейтинг</a>
+  </nav>
+</div>
+</header>
+
+<main class="wrap" id="home">
+
+<section class="hero">
+  <span class="tag">PREMIUM FOOTBALL</span>
+  <h1>
+    Пешгӯӣ кун.<br>
+    <span style="color:#39ff88">Хол ҷамъ кун.</span>
+  </h1>
+
+  <p>
+    Бозиҳои футболро бин, ҳисоби эҳтимолиро интихоб кун
+    ва пешгӯии худро фирист.
+  </p>
+
+  <button class="btn green"
+    onclick="document.querySelector('#matches').scrollIntoView()">
+    ⚽ Дидани бозиҳо
+  </button>
+
+  <div id="connectionStatus" class="status">
+    🔄 Пайвастшавӣ ба Supabase...
+  </div>
+</section>
+
+
+<section class="section" id="matches">
+
+<h2>⚽ Бозиҳои футбол</h2>
+
+<p>Вақт аз рӯйи Душанбе (UTC+5)</p>
+
+<div class="tabs">
+  <button class="tab active">Ҳама</button>
+  <button class="tab">Премер Лига</button>
+  <button class="tab">Ла Лига</button>
+  <button class="tab">Бундеслига</button>
+</div>
+
+<div class="table">
+
+<table>
+
+<thead>
+<tr>
+<th>ЛИГА</th>
+<th>БОЗӢ</th>
+<th>ВАҚТ</th>
+<th>ПЕШГӮӢ</th>
+</tr>
+</thead>
+
+<tbody id="matchesBody">
+
+<tr>
+<td colspan="4" style="text-align:center">
+🔄 Бозиҳо бор шуда истодаанд...
+</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</section>
+
+
+<section class="section" id="predictions">
+
+<h2>🎯 Пешгӯиҳо</h2>
+
+<div class="cards">
+
+<div class="card">
+⚽
+<h3>Бозиро интихоб кун</h3>
+<p>Аз ҷадвал бозии лозимаро интихоб намо.</p>
+</div>
+
+<div class="card">
+🎯
+<h3>Пешгӯиро фирист</h3>
+<p>Ҳисоби эҳтимолиро ворид кун.</p>
+</div>
+
+<div class="card">
+🏆
+<h3>Хол ҷамъ кун</h3>
+<p>Пас аз натиҷа холҳо ҳисоб мешаванд.</p>
+</div>
+
+</div>
+
+</section>
+
+
+<section class="section" id="rating">
+
+<h2>🏆 Рейтинги бозингарон</h2>
+
+<div class="table">
+
+<table>
+
+<thead>
+<tr>
+<th>#</th>
+<th>БОЗИНГАР</th>
+<th>ПЕШГӮИҲО</th>
+<th>ХОЛ</th>
+</tr>
+</thead>
+
+<tbody id="ratingBody">
+
+<tr>
+<td colspan="4" style="text-align:center">
+🔄 Рейтинг бор шуда истодааст...
+</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</section>
+
+</main>
+
+
+<footer>
+© 2026 <b>МАЙДОНИ САБЗ</b> • Платформаи пешгӯиҳои футбол
+</footer>
+
+
+<div class="modal" id="modal">
+
+<div class="modalbox">
+
+<button class="close" onclick="closeM()">×</button>
+
+<span class="tag">ПЕШГӮӢ</span>
+
+<h2 id="game"></h2>
+
+<p>Ҳисоби эҳтимолиро ворид кун:</p>
+
+<div class="score">
+
+<input id="h"
+       type="number"
+       min="0"
+       max="99"
+       placeholder="0">
+
+<b>:</b>
+
+<input id="a"
+       type="number"
+       min="0"
+       max="99"
+       placeholder="0">
+
+</div>
+
+<button class="btn green"
+        style="width:100%"
+        onclick="sendPrediction()">
+
+🎯 ФИРИСТОДАН
+
+</button>
+
+</div>
+
+</div>
+
+
+<div class="toast" id="toast"></div>
+
+
+<!-- SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+/* =========================================
+   SUPABASE
+========================================= */
+
+const SUPABASE_URL =
+"https://ttofmzhwacvvnyemcchk.supabase.co";
+
+/*
+   ВСТАВЬ СЮДА СВОЙ PUBLISHABLE KEY
+*/
+
+const SUPABASE_PUBLISHABLE_KEY =
+"sb_publishable_-YErx4P0cPrcoU9BWMlzeA_064lWgdk";
+
+
+const supabaseClient =
+window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+
+/* =========================================
+   VARIABLES
+========================================= */
+
+let currentMatch = null;
+
+
+/* =========================================
+   STATUS
+========================================= */
+
+function setStatus(text){
+  document.getElementById("connectionStatus").textContent = text;
+}
+
+
+/* =========================================
+   LOAD MATCHES
+========================================= */
+
+async function loadMatches(){
+
+  const body =
+    document.getElementById("matchesBody");
+
+  const { data, error } =
+    await supabaseClient
+      .from("matches")
+      .select("*")
+      .order("match_date", {ascending:true})
+      .order("match_time", {ascending:true});
+
+  if(error){
+
+    console.error(error);
+
+    body.innerHTML = `
+      <tr>
+        <td colspan="4" style="text-align:center">
+          ⚠️ Хатогӣ ҳангоми боркунии бозиҳо
+        </td>
+      </tr>
+    `;
+
+    setStatus("⚠️ Supabase пайваст аст, аммо хондани matches иҷозат нест.");
+
+    return;
+  }
+
+  setStatus("✅ Supabase пайваст шуд");
+
+  if(!data || data.length === 0){
+
+    body.innerHTML = `
+      <tr>
+        <td colspan="4" style="text-align:center">
+          ⚽ Ҳоло бозӣ вуҷуд надорад
+        </td>
+      </tr>
+    `;
+
+    return;
+  }
+
+
+  body.innerHTML = "";
+
+
+  data.forEach(match => {
+
+    const row =
+      document.createElement("tr");
+
+    const date =
+      match.match_date || "";
+
+    const time =
+      String(match.match_time || "")
+        .substring(0,5);
+
+
+    row.innerHTML = `
+
+      <td>${escapeHtml(match.competition || "Футбол")}</td>
+
+      <td class="team">
+        ${escapeHtml(match.home_team || "—")}
+        —
+        ${escapeHtml(match.away_team || "—")}
+      </td>
+
+      <td class="time">
+        ${time}
+      </td>
+
+      <td>
+        <button
+          class="predict"
+          onclick="openPrediction(
+            ${JSON.stringify(match)}
+          )">
+
+          Пешгӯӣ →
+
+        </button>
+      </td>
+
+    `;
+
+    body.appendChild(row);
+
+  });
+
+}
+
+
+/* =========================================
+   OPEN PREDICTION
+========================================= */
+
+function openPrediction(match){
+
+  if(!match){
+    return;
+  }
+
+  const date = match.match_date;
+  const time = String(match.match_time).substring(0,5);
+
+  if(isPredictionClosed(date,time)){
+
+    toast(
+      "🔒 Пешгӯӣ баста шудааст. То оғози бозӣ камтар аз 5 дақиқа мондааст."
+    );
+
+    return;
+  }
+
+  currentMatch = match;
+
+  document.getElementById("game").textContent =
+    `${match.home_team} — ${match.away_team}`;
+
+  document.getElementById("h").value = "";
+  document.getElementById("a").value = "";
+
+  document.getElementById("modal")
+    .classList.add("show");
+}
+
+
+/* =========================================
+   CLOSE MODAL
+========================================= */
+
+function closeM(){
+
+  document.getElementById("modal")
+    .classList.remove("show");
+
+}
+
+
+/* =========================================
+   DUSHANBE TIME UTC+5
+========================================= */
+
+function getMatchStart(date,time){
+
+  return new Date(
+    `${date}T${time}:00+05:00`
+  );
+
+}
+
+
+function isPredictionClosed(date,time){
+
+  const start =
+    getMatchStart(date,time);
+
+  const closeAt =
+    new Date(
+      start.getTime() -
+      5 * 60 * 1000
+    );
+
+  return new Date() >= closeAt;
+
+}
+
+
+/* =========================================
+   SEND PREDICTION
+========================================= */
+
+async function sendPrediction(){
+
+  if(!currentMatch){
+
+    toast("⚠️ Бозӣ интихоб нашудааст");
+
+    return;
+  }
+
+
+  const home =
+    document.getElementById("h").value;
+
+  const away =
+    document.getElementById("a").value;
+
+
+  if(home === "" || away === ""){
+
+    toast("⚠️ Ҳисобро пур кун");
+
+    return;
+  }
+
+
+  if(
+    currentMatch.match_date &&
+    currentMatch.match_time &&
+    isPredictionClosed(
+      currentMatch.match_date,
+      String(currentMatch.match_time).substring(0,5)
+    )
+  ){
+
+    closeM();
+
+    toast(
+      "🔒 Пешгӯӣ аллакай баста шудааст."
+    );
+
+    return;
+  }
+
+
+  /*
+    Ҳоло танҳо пайвастшавиро месанҷем.
+
+    Барои user_id мо баъд Telegram Login/WebApp
+    пайваст мекунем, то ҳар бозингар дуруст
+    муайян карда шавад.
+  */
+
+  const prediction = {
+
+    match_id: currentMatch.id,
+
+    predicted_home: Number(home),
+
+    predicted_away: Number(away),
+
+    predicted_scorer: null
+
+  };
+
+
+  const { error } =
+    await supabaseClient
+      .from("predictions")
+      .insert(prediction);
+
+
+  if(error){
+
+    console.error(error);
+
+    toast(
+      "⚠️ Пешгӯӣ ҳоло қабул нашуд. RLS ё user_id бояд танзим шавад."
+    );
+
+    return;
+  }
+
+
+  closeM();
+
+  toast(
+    `✅ Пешгӯии ${home}:${away} қабул шуд`
+  );
+
+}
+
+
+/* =========================================
+   LOAD RATING
+========================================= */
+
+async function loadRating(){
+
+  const body =
+    document.getElementById("ratingBody");
+
+
+  const { data, error } =
+    await supabaseClient
+      .from("users")
+      .select("username,first_name,points")
+      .order("points", {ascending:false})
+      .limit(20);
+
+
+  if(error){
+
+    console.error(error);
+
+    body.innerHTML = `
+      <tr>
+        <td colspan="4" style="text-align:center">
+          ⚠️ Рейтинг ҳоло дастрас нест
+        </td>
+      </tr>
+    `;
+
+    return;
+  }
+
+
+  if(!data || data.length === 0){
+
+    body.innerHTML = `
+      <tr>
+        <td colspan="4" style="text-align:center">
+          👥 Ҳоло бозингар нест
+        </td>
+      </tr>
+    `;
+
+    return;
+  }
+
+
+  body.innerHTML = "";
+
+
+  data.forEach((user,index) => {
+
+    const name =
+      user.username
+        ? "@" + user.username
+        : (user.first_name || "Бозингар");
+
+
+    const row =
+      document.createElement("tr");
+
+
+    row.innerHTML = `
+
+      <td>${index + 1}</td>
+
+      <td class="team">
+        ${index === 0 ? "🥇 " : ""}
+        ${index === 1 ? "🥈 " : ""}
+        ${index === 2 ? "🥉 " : ""}
+        ${escapeHtml(name)}
+      </td>
+
+      <td>—</td>
+
+      <td class="rank">
+        ${Number(user.points || 0)}
+      </td>
+
+    `;
+
+
+    body.appendChild(row);
+
+  });
+
+}
+
+
+/* =========================================
+   HTML SECURITY
+========================================= */
+
+function escapeHtml(value){
+
+  return String(value ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+
+}
+
+
+/* =========================================
+   TOAST
+========================================= */
+
+function toast(message){
+
+  const el =
+    document.getElementById("toast");
+
+  el.textContent = message;
+
+  el.classList.add("show");
+
+  setTimeout(() => {
+
+    el.classList.remove("show");
+
+  },3000);
+
+}
+
+
+/* =========================================
+   TABS
+========================================= */
+
+document
+  .querySelectorAll(".tab")
+  .forEach(tab => {
+
+    tab.onclick = () => {
+
+      document
+        .querySelectorAll(".tab")
+        .forEach(x =>
+          x.classList.remove("active")
+        );
+
+      tab.classList.add("active");
+
+    };
+
+  });
+
+
+/* =========================================
+   START
+========================================= */
+
+loadMatches();
+loadRating();
+
+</script>
+
+</body>
+  </html>
