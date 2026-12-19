@@ -153,4 +153,264 @@ footer{
 </header>
 
 <main>
-  <div
+  <div id="homePage">
+    <section class="hero">
+      <small>FOOTBALL • LIVE • MATCHES</small>
+      <h1>XZZEROX <span style="color:var(--green)">LiveON</span></h1>
+      <p>Ҷаҳони футбол дар як ҷо. Бозиҳо, дастаҳо ва лигаҳои дӯстдоштаатро пайгирӣ кун.</p>
+    </section>
+
+    <div class="section-title">
+      <h2>Бозиҳо</h2>
+      <span id="connection" class="status">Пайвастшавӣ...</span>
+    </div>
+
+    <input id="search" class="search" placeholder="Ҷустуҷӯи даста ё лига...">
+
+    <div id="filters" class="filters">
+      <button class="filter active" data-filter="all">Ҳама</button>
+    </div>
+
+    <div id="matches" class="matches">
+      <div class="empty">Бозиҳо бор шуда истодаанд...</div>
+    </div>
+  </div>
+
+  <section id="teamPage" class="hidden">
+    <button class="back" id="backButton">← Бозгашт</button>
+    <div id="teamContent"></div>
+  </section>
+
+  <section id="livePage" class="hidden">
+    <div class="section-title"><h2>Бозиҳои зинда</h2></div>
+    <div id="liveMatches" class="matches">
+      <div class="empty">Маълумоти ҳолати Live дар база дастрас нест.</div>
+    </div>
+  </section>
+
+  <section id="leaguesPage" class="hidden">
+    <div class="section-title"><h2>Лигаҳо</h2></div>
+    <div id="leagueList" class="filters"></div>
+  </section>
+</main>
+
+<footer>XZZEROX LiveON © 2026</footer>
+
+<script>
+/* SUPABASE CONFIGURATION */
+const SUPABASE_URL = "https://ttofmzhwacvvnyemcchk.supabase.co";
+
+/* Калиди publishable-и худро аз Supabase дар ин ҷо гузор */
+const SUPABASE_KEY = "sb_publishable_-YErx4P0cPrcoU9BWMlzeA_064lWgdk";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let allMatches = [];
+let activeFilter = "all";
+
+const $ = id => document.getElementById(id);
+
+function safeDate(date,time){
+  return new Date(`${date}T${time || "00:00"}:00+05:00`);
+}
+
+function formatDate(date){
+  const d = new Date(date+"T12:00:00+05:00");
+  return new Intl.DateTimeFormat("tg-TJ",{
+    day:"numeric",month:"long",timeZone:"Asia/Dushanbe"
+  }).format(d);
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function initials(name){
+  return String(name || "?").trim().split(/\s+/)
+    .slice(0,2).map(x=>x[0] || "").join("").toUpperCase();
+}
+
+function teamButton(name){
+  const safe = escapeHTML(name);
+  return `
+    <div class="team" data-team="${safe}">
+      <div class="badge">${escapeHTML(initials(name))}</div>
+      <div class="team-name">${safe}</div>
+    </div>`;
+}
+
+function matchCard(m){
+  return `
+  <article class="match">
+    <div class="competition">${escapeHTML(m.competition || "Футбол")}</div>
+    <div class="teams">
+      ${teamButton(m.home_team)}
+      <div>
+        <div class="match-time">${escapeHTML(m.match_time || "--:--")}</div>
+        <div class="vs">VS</div>
+      </div>
+      ${teamButton(m.away_team)}
+    </div>
+    <div class="match-date">${escapeHTML(formatDate(m.match_date))}</div>
+  </article>`;
+}
+
+function showMatches(list,target="matches"){
+  const el = $(target);
+  if(!list.length){
+    el.innerHTML='<div class="empty">Бозӣ ёфт нашуд.</div>';
+    return;
+  }
+  el.innerHTML=list.map(matchCard).join("");
+}
+
+function getFiltered(){
+  const q=$("search").value.toLowerCase().trim();
+  return allMatches.filter(m=>{
+    const league=(m.competition || "").toLowerCase();
+    const teams=((m.home_team || "")+" "+(m.away_team || "")).toLowerCase();
+    const filterOK=activeFilter==="all" || m.competition===activeFilter;
+    return filterOK && (!q || league.includes(q) || teams.includes(q));
+  });
+}
+
+function renderFilters(){
+  const leagues=[...new Set(allMatches.map(m=>m.competition).filter(Boolean))];
+  $("filters").innerHTML=
+    `<button class="filter active" data-filter="all">Ҳама</button>`+
+    leagues.map(l=>`<button class="filter" data-filter="${escapeHTML(l)}">${escapeHTML(l)}</button>`).join("");
+
+  $("leagueList").innerHTML=leagues.map(l=>
+    `<button class="filter" data-league="${escapeHTML(l)}">${escapeHTML(l)}</button>`
+  ).join("") || '<div class="empty">Лигаҳо дастрас нестанд.</div>';
+}
+
+function render(){
+  showMatches(getFiltered());
+  document.querySelectorAll("[data-filter]").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.filter===activeFilter);
+  });
+}
+
+async function loadMatches(){
+  $("connection").textContent="Пайвастшавӣ...";
+  try{
+    const {data,error}=await db
+      .from("matches")
+      .select("id,match_date,match_time,competition,home_team,away_team")
+      .order("match_date",{ascending:true})
+      .order("match_time",{ascending:true});
+
+    if(error) throw error;
+
+    allMatches=data || [];
+    $("connection").textContent="● Пайваст шуд";
+    $("connection").className="status ok";
+    renderFilters();
+    render();
+  }catch(err){
+    console.error(err);
+    $("connection").textContent="Хатои пайвастшавӣ";
+    $("connection").className="status error";
+    $("matches").innerHTML=
+      '<div class="empty">Маълумот бор нашуд. Калиди Supabase ва танзимоти дастрасиро санҷ.</div>';
+  }
+}
+
+/* TEAM PAGE */
+function openTeam(name){
+  location.hash="team/"+encodeURIComponent(name);
+}
+
+function renderTeam(name){
+  const matches=allMatches.filter(m=>
+    m.home_team===name || m.away_team===name
+  );
+
+  const competitions=[...new Set(matches.map(m=>m.competition).filter(Boolean))];
+  const now=Date.now();
+
+  const upcoming=matches.filter(m=>safeDate(m.match_date,m.match_time).getTime()>=now);
+  const previous=matches.filter(m=>safeDate(m.match_date,m.match_time).getTime()<now).reverse();
+
+  $("homePage").classList.add("hidden");
+  $("livePage").classList.add("hidden");
+  $("leaguesPage").classList.add("hidden");
+  $("teamPage").classList.remove("hidden");
+
+  $("teamContent").innerHTML=`
+    <div class="team-page">
+      <div class="team-heading">
+        <div class="badge">${escapeHTML(initials(name))}</div>
+        <h1>${escapeHTML(name)}</h1>
+        <p>${competitions.map(escapeHTML).join(" • ") || "Маълумоти лига дастрас нест"}</p>
+      </div>
+      <h2>Бозиҳои оянда</h2>
+      <div class="matches" id="upcomingList"></div>
+      <h2 style="margin-top:30px">Бозиҳои гузашта</h2>
+      <div class="matches" id="previousList"></div>
+    </div>`;
+
+  showMatches(upcoming,"upcomingList");
+  showMatches(previous,"previousList");
+}
+
+function route(){
+  const hash=decodeURIComponent(location.hash);
+  if(hash.startsWith("#team/")){
+    renderTeam(hash.slice(6));
+    return;
+  }
+
+  $("teamPage").classList.add("hidden");
+  const page=hash.replace("#","") || "home";
+
+  $("homePage").classList.toggle("hidden",page!=="home" && page!=="matches");
+  $("livePage").classList.toggle("hidden",page!=="live");
+  $("leaguesPage").classList.toggle("hidden",page!=="leagues");
+
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===page);
+  });
+
+  if(page==="live"){
+    $("liveMatches").innerHTML=
+      '<div class="empty">Барои нишон додани бозиҳои зинда ба мо майдони ҳолати Live дар база лозим аст.</div>';
+  }
+}
+
+document.addEventListener("click",e=>{
+  const team=e.target.closest("[data-team]");
+  if(team){openTeam(team.dataset.team);return;}
+
+  const filter=e.target.closest("[data-filter]");
+  if(filter){
+    activeFilter=filter.dataset.filter;
+    render();
+    return;
+  }
+
+  const league=e.target.closest("[data-league]");
+  if(league){
+    activeFilter=league.dataset.league;
+    location.hash="matches";
+    render();
+    return;
+  }
+
+  const nav=e.target.closest("nav button");
+  if(nav){
+    location.hash=nav.dataset.page;
+  }
+});
+
+$("search").addEventListener("input",render);
+$("backButton").addEventListener("click",()=>location.hash="home");
+window.addEventListener("hashchange",route);
+
+loadMatches().then(route);
+</script>
+</body>
+</html>
